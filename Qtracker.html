@@ -548,18 +548,28 @@ function render(){
   banner.textContent = bannerMessage(state.students);
 
   const order = state.students.map((s,i)=>i).sort((a,b)=> state.students[b].pages - state.students[a].pages);
+  const ranks = order.map((origIdx, i)=>{
+    if(i>0 && state.students[origIdx].pages === state.students[order[i-1]].pages){
+      return null; // placeholder, filled below
+    }
+    return i+1;
+  });
+  for(let i=1;i<ranks.length;i++){
+    if(ranks[i]===null) ranks[i] = ranks[i-1];
+  }
 
-  order.forEach((origIdx, rank)=>{
+  order.forEach((origIdx, i)=>{
     const s = state.students[origIdx];
+    const rankValue = ranks[i];
     const goal = s.goal || TOTAL_QURAN_PAGES;
     const pct = Math.min(100, Math.round((s.pages/goal)*100));
     const isDone = s.pages >= goal;
-    const rankHtml = rank < 3
-      ? `<div class="rank medal">${MEDALS[rank]}</div>`
-      : `<div class="rank">${rank+1}</div>`;
+    const rankHtml = rankValue <= 3
+      ? `<div class="rank medal">${MEDALS[rankValue-1]}</div>`
+      : `<div class="rank">${rankValue}</div>`;
 
     const row = document.createElement('div');
-    row.className = 'row-item' + (rank===0 ? ' rank-1' : '');
+    row.className = 'row-item' + (rankValue===1 ? ' rank-1' : '');
     row.innerHTML = `
       ${rankHtml}
       <div class="row-main">
